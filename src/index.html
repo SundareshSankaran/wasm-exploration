@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>
+            Calculator Example
+        </title>
+            <script src ="https://cdn.jsdelivr.net/pyodide/v0.26.0/full/pyodide.js">
+            </script>
+
+    </head>
+    <body>
+        <script type="text/javascript">
+            async function main() {
+                let pyodide = await loadPyodide();
+                console.log("Pyodide loaded");  
+                pyodide.runPython(`
+                    from js import console
+                    result = 1+2
+                    console.log(f"Hello World - Python is running in the browser!Telling you that One plus Two makes {result}")
+                    `);
+                pyodide.runPython(`
+                    console.log(f"This is to show you that a further call of runPython occurs in the same env, giving you result = {result}")
+                    `);
+            }
+            main();
+        </script>>       
+    </body>
+</html>
