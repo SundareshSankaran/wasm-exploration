@@ -11,6 +11,10 @@
 
     </head>
     <body>
+        <h1>Calculator Example using WASM with Pyodide</h1>
+        <div>
+            <p>Enter two numbers and select an operation to see the result calculated using Python running in WebAssembly via Pyodide.</p>
+        </div>
         <script type="text/javascript">
             async function main() {
                 let pyodide = await loadPyodide();
