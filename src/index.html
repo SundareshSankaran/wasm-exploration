@@ -14,6 +14,7 @@
         <script type="text/javascript">
             async function main() {
                 let pyodide = await loadPyodide();
+                globalThis.pyodide = pyodide;  // Make available globally
                 console.log("Pyodide loaded");  
                 pyodide.runPython(`
                     from js import console
@@ -23,8 +24,66 @@
                 pyodide.runPython(`
                     console.log(f"This is to show you that a further call of runPython occurs in the same env, giving you result = {result}")
                     `);
+                pyodide.runPython(`
+                    def add(a, b):
+                        return a + b
+                    def subtract(a, b):
+                        return a - b
+                    def multiply(a, b):
+                        return a * b
+                    def divide(a, b):
+                        if b == 0:
+                            return "Error: Division by zero"
+                        return a / b
+                    
+                    console.log("Calculator functions defined.")
+
+                    `);
             }
             main();
+            const operations = {
+                "add": add,
+                "subtract": subtract,
+                "multiply": multiply,
+                "divide": divide
+            }
+            async function operate(operation) {
+                let num1 = parseFloat(document.getElementById("number1").value);
+                let num2 = parseFloat(document.getElementById("number2").value);
+                let result = await operations[operation](num1, num2);
+                document.getElementById("output").innerText = `Result of ${operation}: ${result}`;
+            }
+            async function add() {
+               let num1 = parseFloat(document.getElementById("number1").value);
+                let num2 = parseFloat(document.getElementById("number2").value);
+                let result = await pyodide.runPythonAsync(`add(${num1}, ${num2})`);
+                return result;
+            }
+            async function subtract() {
+                let num1 = parseFloat(document.getElementById("number1").value);
+                let num2 = parseFloat(document.getElementById("number2").value);
+                let result = await pyodide.runPythonAsync(`subtract(${num1}, ${num2})`);
+                return result;
+            }
+            async function multiply() {
+                let num1 = parseFloat(document.getElementById("number1").value);
+                let num2 = parseFloat(document.getElementById("number2").value);
+                let result = await pyodide.runPythonAsync(`multiply(${num1}, ${num2})`);
+                return result;
+            }
+            async function divide() {
+                let num1 = parseFloat(document.getElementById("number1").value);
+                let num2 = parseFloat(document.getElementById("number2").value);
+                let result = await pyodide.runPythonAsync(`divide(${num1}, ${num2})`);
+                return result;
+            }
         </script>>       
+        <input type="text" id="number1" placeholder="Enter a number">
+        <input type="text" id="number2" placeholder="Enter another number">
+        <button onclick="operate('add')">Add</button>
+        <button onclick="operate('subtract')">Subtract</button>
+        <button onclick="operate('multiply')">Multiply</button>
+        <button onclick="operate('divide')">Divide</button>
+        <div id="output"></div>
     </body>
 </html>
